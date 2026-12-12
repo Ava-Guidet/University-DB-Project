@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses · University Records System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="courses">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    {% set active = "courses" %}
+    {% include "sidebar.html" %}
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="product-title">University Records System</p>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <noscript class="noscript">
+          <p class="form-error">JavaScript is required to load records from the Flask API.</p>
+        </noscript>
+
+        <div class="page-header">
+          <div>
+            <h1>Courses</h1>
+            <p class="page-description">Manage courses and the sections offered for each course.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="add-course">Add Course</button>
+        </div>
+
+        <form class="toolbar" id="course-search-form" role="search">
+          <div class="field">
+            <label for="course-search-title">Course title</label>
+            <input id="course-search-title" name="title" type="search" autocomplete="off" placeholder="Search by title">
+          </div>
+          <div class="field">
+            <label for="course-search-number">Course number</label>
+            <input id="course-search-number" name="number" type="search" inputmode="numeric" autocomplete="off" placeholder="Search by number">
+          </div>
+          <div class="field">
+            <label for="course-department-filter">Department</label>
+            <select id="course-department-filter" name="department" aria-label="Filter courses by department">
+              <option value="">All departments</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button" class="btn" id="course-search-clear">Clear</button>
+          </div>
+        </form>
+
+        <p id="course-count" class="result-count" aria-live="polite">Loading courses...</p>
+        <p id="course-loading" class="loading" role="status">Loading courses...</p>
+        <p id="course-error" class="form-error" role="alert" hidden></p>
+        <p id="course-empty" class="empty-state" hidden>No courses are available.</p>
+
+        <div class="table-wrap">
+          <table id="course-table" class="data-table" aria-label="Courses" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Department</th>
+                <th scope="col">Course Number</th>
+                <th scope="col">Course Title</th>
+                <th scope="col">Credits</th>
+                <th scope="col">Description</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="course-table-body"></tbody>
+          </table>
+        </div>
+
+        <section class="detail-panel" id="course-sections" aria-labelledby="course-sections-title" hidden>
+          <h2 id="course-sections-title" tabindex="-1">Sections</h2>
+          <p id="course-sections-summary" class="hint"></p>
+          <div id="course-section-list"></div>
+          <h3>Add section</h3>
+          <form class="inline-form" id="section-form">
+            <div class="field">
+              <label for="section-id">Section ID</label>
+              <input id="section-id" type="number" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="section-semester">Semester</label>
+              <input id="section-semester" type="text" maxlength="20" required>
+            </div>
+            <div class="field">
+              <label for="section-year">Year</label>
+              <input id="section-year" type="number" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="section-instructor">Instructor</label>
+              <select id="section-instructor">
+                <option value="">No instructor</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Add section</button>
+          </form>
+          <button type="button" class="btn" id="course-sections-close">Close</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="modal" id="course-dialog" aria-labelledby="course-dialog-title">
+    <div class="modal-header">
+      <h2 id="course-dialog-title">Add course</h2>
+      <p id="course-key-hint" class="hint">Department name and course number together are the primary key.</p>
+    </div>
+    <form class="record-form" id="course-form" novalidate autocomplete="off">
+      <p id="course-form-error" class="form-error" role="alert" hidden></p>
+      <p id="course-department-hint" class="hint" hidden>Add a department before creating a course.</p>
+      <input type="hidden" id="course-original-department" name="originalDepartmentName" value="">
+      <input type="hidden" id="course-original-number" name="originalNumber" value="">
+      <div class="field">
+        <label for="course-department">Department Name <span class="req" aria-hidden="true">*</span></label>
+        <select id="course-department" name="departmentName" required aria-required="true">
+          <option value="">Select a department</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="course-number">Course Number <span class="req" aria-hidden="true">*</span></label>
+        <input id="course-number" name="number" type="number" step="1" inputmode="numeric" required aria-required="true">
+      </div>
+      <div class="field field-wide">
+        <label for="course-title">Course Title <span class="req" aria-hidden="true">*</span></label>
+        <input id="course-title" name="title" type="text" maxlength="100" required aria-required="true">
+      </div>
+      <div class="field">
+        <label for="course-credits">Credits <span class="req" aria-hidden="true">*</span></label>
+        <input id="course-credits" name="credits" type="number" min="1" step="1" inputmode="numeric" required aria-required="true">
+      </div>
+      <div class="field field-wide">
+        <label for="course-description">Description <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="course-description" name="description" maxlength="255" rows="4" required aria-required="true"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="course-submit">Save</button>
+        <button type="button" class="btn" id="course-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="notification" class="notice" hidden></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

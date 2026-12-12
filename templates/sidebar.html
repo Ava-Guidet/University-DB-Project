@@ -1,0 +1,11 @@
+<aside class="sidebar">
+  <nav aria-label="Primary">
+    <ul class="nav-list">
+      <li><a class="nav-link" href="{{ url_for('index') }}" {% if active == "dashboard" %}aria-current="page"{% endif %}>Dashboard</a></li>
+      <li><a class="nav-link" href="/departments" {% if active == "departments" %}aria-current="page"{% endif %}>Departments</a></li>
+      <li><a class="nav-link" href="/courses" {% if active == "courses" %}aria-current="page"{% endif %}>Courses</a></li>
+      <li><a class="nav-link" href="/instructors" {% if active == "instructors" %}aria-current="page"{% endif %}>Instructors</a></li>
+      <li><a class="nav-link" href="/students" {% if active == "students" %}aria-current="page"{% endif %}>Students</a></li>
+    </ul>
+  </nav>
+</aside>

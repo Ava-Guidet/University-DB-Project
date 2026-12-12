@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Students · University Records System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="students">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    {% set active = "students" %}
+    {% include "sidebar.html" %}
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="product-title">University Records System</p>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <noscript class="noscript">
+          <p class="form-error">JavaScript is required to load records from the Flask API.</p>
+        </noscript>
+
+        <div class="page-header">
+          <div>
+            <h1>Students</h1>
+            <p class="page-description">Add, update, and remove students. Majors, minors, advisors, and enrollments are managed on each student record.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="add-student">Add Student</button>
+        </div>
+
+        <form class="toolbar" id="student-search-form" role="search">
+          <div class="field">
+            <label for="student-search">Student name</label>
+            <input id="student-search" name="name" type="search" autocomplete="off" placeholder="Search by name">
+          </div>
+          <div class="field">
+            <label for="student-search-id">Student ID</label>
+            <input id="student-search-id" name="id" type="search" inputmode="numeric" autocomplete="off" placeholder="Search by student ID">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button" class="btn" id="student-search-clear">Clear</button>
+          </div>
+        </form>
+
+        <p id="student-count" class="result-count" aria-live="polite">Loading students...</p>
+        <p id="student-loading" class="loading" role="status">Loading students...</p>
+        <p id="student-error" class="form-error" role="alert" hidden></p>
+        <p id="student-empty" class="empty-state" hidden>No students are available.</p>
+
+        <div class="table-wrap">
+          <table id="student-table" class="data-table" aria-label="Students" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Student ID</th>
+                <th scope="col">Name</th>
+                <th scope="col">Address</th>
+                <th scope="col">GPA</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="student-table-body"></tbody>
+          </table>
+        </div>
+
+        <section class="detail-panel" id="student-detail" aria-labelledby="student-detail-title" hidden>
+          <h2 id="student-detail-title" tabindex="-1">Student</h2>
+          <p id="student-detail-summary" class="hint"></p>
+          <h3>Majors</h3>
+          <div id="student-detail-majors"></div>
+          <h3>Minors</h3>
+          <div id="student-detail-minors"></div>
+          <h3>Academic advisor</h3>
+          <div id="student-detail-advisors"></div>
+          <h3>Enrolled courses</h3>
+          <div id="student-detail-enrollments"></div>
+          <form class="inline-form" id="student-enroll-form">
+            <div class="field field-wide">
+              <label for="student-enroll-section">Add a section</label>
+              <select id="student-enroll-section">
+                <option value="">Select a section</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Enroll</button>
+          </form>
+          <button type="button" class="btn" id="student-detail-close">Close</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="modal" id="student-dialog" aria-labelledby="student-dialog-title">
+    <div class="modal-header">
+      <h2 id="student-dialog-title">Add student</h2>
+      <p class="hint">Required fields are marked with *.</p>
+    </div>
+    <form class="record-form" id="student-form" novalidate autocomplete="off">
+      <p id="student-form-error" class="form-error" role="alert" hidden></p>
+      <div class="field">
+        <label for="student-id">Student ID <span class="req" aria-hidden="true">*</span></label>
+        <input id="student-id" name="id" type="number" step="1" inputmode="numeric" required aria-required="true">
+      </div>
+      <div class="field">
+        <label for="student-name">Full Name <span class="req" aria-hidden="true">*</span></label>
+        <input id="student-name" name="name" type="text" maxlength="100" autocomplete="name" required aria-required="true">
+      </div>
+      <div class="field field-wide">
+        <label for="student-address">Address <span class="req" aria-hidden="true">*</span></label>
+        <input id="student-address" name="address" type="text" maxlength="200" autocomplete="street-address" required aria-required="true">
+      </div>
+      <div class="field">
+        <label for="student-gpa">GPA <span class="req" aria-hidden="true">*</span></label>
+        <input id="student-gpa" name="gpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="0.00–4.00" required aria-required="true" aria-describedby="student-gpa-hint">
+        <span id="student-gpa-hint" class="hint">Enter a value from 0.00 to 4.00.</span>
+      </div>
+      <fieldset class="field field-wide">
+        <legend>Majors</legend>
+        <div id="student-major-options" class="choice-list"></div>
+      </fieldset>
+      <fieldset class="field field-wide">
+        <legend>Minors</legend>
+        <div id="student-minor-options" class="choice-list"></div>
+      </fieldset>
+      <div class="field field-wide">
+        <label for="student-advisor">Academic advisor</label>
+        <select id="student-advisor">
+          <option value="">No advisor</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="student-submit">Save</button>
+        <button type="button" class="btn" id="student-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="notification" class="notice" hidden></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

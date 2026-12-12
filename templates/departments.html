@@ -1,0 +1,121 @@
+{% set active = "departments" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Departments · University Records System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="departments">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    {% include "sidebar.html" %}
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="product-title">University Records System</p>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <noscript class="noscript">
+          <p class="form-error">JavaScript is required to load records from the Flask API.</p>
+        </noscript>
+
+        <div class="page-header">
+          <div>
+            <h1>Departments</h1>
+            <p class="page-description">Add, update, and remove departments. Open a department to see its courses, instructors, students majoring, and students minoring.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="add-department">Add Department</button>
+        </div>
+
+        <form class="toolbar" id="department-search-form" role="search">
+          <div class="field field-wide">
+            <label for="department-search">Department name</label>
+            <input id="department-search" name="name" type="search" autocomplete="off" placeholder="Search by name">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button" class="btn" id="department-search-clear">Clear</button>
+          </div>
+        </form>
+
+        <p id="department-count" class="result-count" aria-live="polite">Loading departments...</p>
+        <p id="department-loading" class="loading" role="status">Loading departments...</p>
+        <p id="department-error" class="form-error" role="alert" hidden></p>
+        <p id="department-empty" class="empty-state" hidden>No departments are available.</p>
+
+        <div class="table-wrap">
+          <table id="department-table" class="data-table" aria-label="Departments" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Location</th>
+                <th scope="col">Chair</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="department-table-body"></tbody>
+          </table>
+        </div>
+
+        <section class="detail-panel" id="department-detail" aria-labelledby="department-detail-title" hidden>
+          <h2 id="department-detail-title" tabindex="-1">Department</h2>
+          <p id="department-detail-summary" class="hint"></p>
+          <div class="split">
+            <section>
+              <h3>Courses</h3>
+              <div id="department-courses"></div>
+            </section>
+            <section>
+              <h3>Instructors</h3>
+              <div id="department-instructors"></div>
+            </section>
+            <section>
+              <h3>Students Majoring</h3>
+              <div id="department-majors"></div>
+            </section>
+            <section>
+              <h3>Students Minoring</h3>
+              <div id="department-minors"></div>
+            </section>
+          </div>
+          <button type="button" class="btn" id="department-detail-close">Close</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="modal" id="department-dialog" aria-labelledby="department-dialog-title">
+    <div class="modal-header">
+      <h2 id="department-dialog-title">Add department</h2>
+      <p class="hint">Required fields are marked with *.</p>
+    </div>
+    <form class="record-form" id="department-form" novalidate autocomplete="off">
+      <p id="department-form-error" class="form-error" role="alert" hidden></p>
+      <div class="field field-wide">
+        <label for="department-name">Name <span class="req" aria-hidden="true">*</span></label>
+        <input id="department-name" name="name" type="text" maxlength="100" required aria-required="true">
+      </div>
+      <div class="field">
+        <label for="department-location">Location <span class="req" aria-hidden="true">*</span></label>
+        <input id="department-location" name="location" type="text" maxlength="100" required aria-required="true">
+      </div>
+      <div class="field">
+        <label for="department-chair">Chair <span class="req" aria-hidden="true">*</span></label>
+        <input id="department-chair" name="chair" type="text" maxlength="100" required aria-required="true">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="department-submit">Save</button>
+        <button type="button" class="btn" id="department-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="notification" class="notice" hidden></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · University Records System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="dashboard">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    {% set active = "dashboard" %}
+    {% include "sidebar.html" %}
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="product-title">University Records System</p>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <noscript class="noscript">
+          <p class="form-error">JavaScript is required to load records from the Flask API.</p>
+        </noscript>
+
+        <div class="page-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="page-description">Welcome to the University Records System! Here, you can view and manage student records, explore course offerings, and access instructor and department information. Below is a quick overview of our university!</p>
+          </div>
+        </div>
+
+        <p id="dashboard-loading" class="loading" role="status">Loading university records...</p>
+        <p id="dashboard-error" class="form-error" role="alert" hidden></p>
+
+        <section class="section-block" aria-labelledby="quick-actions-heading">
+          <h2 id="quick-actions-heading">Quick actions</h2>
+          <div class="quick-grid">
+            <a class="quick-link" id="quick-students" href="/students">View Students</a>
+            <a class="quick-link" id="quick-courses" href="/courses">View Courses</a>
+            <a class="quick-link" id="quick-instructors" href="/instructors">View Instructors</a>
+            <a class="quick-link" id="quick-add-student" href="/students#add-student">Add Student</a>
+          </div>
+        </section>
+
+        <section class="section-block" id="overview" aria-labelledby="overview-heading">
+          <h2 id="overview-heading">Campus overview</h2>
+          <div class="split">
+            <section class="panel" aria-labelledby="departments-heading">
+              <h3 id="departments-heading">Departments</h3>
+              <div class="table-wrap">
+                <table id="department-table" class="data-table" aria-label="Departments" hidden>
+                  <thead>
+                    <tr>
+                      <th scope="col">Name</th>
+                      <th scope="col">Location</th>
+                      <th scope="col">Chair</th>
+                    </tr>
+                  </thead>
+                  <tbody id="department-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-labelledby="majors-heading">
+              <h3 id="majors-heading">Students by major</h3>
+              <div class="table-wrap">
+                <table id="major-table" class="data-table" aria-label="Students by major" hidden>
+                  <thead>
+                    <tr>
+                      <th scope="col">Department</th>
+                      <th scope="col">Students</th>
+                    </tr>
+                  </thead>
+                  <tbody id="major-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="notification" class="notice" hidden></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
